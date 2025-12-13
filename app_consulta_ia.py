@@ -1,4 +1,45 @@
 import streamlit as st
+# Bloque de Seguridad para Clave de Acceso
+# -----------------------------------------------------------------------------------
+# Esta sección valida una clave de acceso antes de ejecutar el resto de la app.
+
+# 1. Intentamos leer la clave maestra (que usted definió en Streamlit Secrets)
+try:
+    # Se detiene si la clave maestra no está definida por el administrador
+    ADMIN_KEY = st.secrets["ADMIN_ACCESS_KEY"] 
+    GEMINI_API_KEY = st.secrets["GEMINI_API_KEY"]
+except KeyError:
+    st.error("Error de configuración de seguridad. Contacte con el administrador.")
+    st.stop()
+
+# 2. Pedir al usuario que ingrese su clave de acceso
+st.title("💡 Consultor JACP")
+st.markdown("---")
+
+access_key_input = st.text_input("🔑 Ingresa tu Clave de Acceso:", type="password")
+st.markdown("---")
+
+# 3. Verificar si la clave es correcta
+if access_key_input != ADMIN_KEY:
+    # Si el usuario ha ingresado algo, mostramos el mensaje de error
+    if access_key_input: 
+        st.error("❌ Acceso denegado. La clave es incorrecta. Contacta con Antonio para que te autorice.")
+
+    # Detiene la aplicación, mostrando solo el campo de la clave
+    st.stop() 
+
+# Si la ejecución llega aquí, la clave es correcta y la app continúa.
+# -----------------------------------------------------------------------------------
+
+# A partir de aquí, el código original de la aplicación:
+
+# -----------------------------------------------------------------------------------
+
+# 4. Configuración de la API (DEBE MOVER ESTO AQUÍ)
+# Ya leímos la clave de la sección Secrets, ahora inicializamos Gemini.
+genai.configure(api_key=GEMINI_API_KEY)
+
+# ... El resto del código de su app continúa abajo ...
 import pandas as pd
 import os
 import google.generativeai as genai
@@ -211,4 +252,5 @@ if st.button("Analizar Datos con IA") and prompt:
 st.markdown("---")
 
 st.caption("Esta herramienta genera código de Python para responder a su pregunta. Verifique siempre el código generado.")
+
 
