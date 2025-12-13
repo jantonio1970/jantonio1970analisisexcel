@@ -9,7 +9,7 @@ import seaborn as sns
 # --- Configuración de Streamlit y Caché ---
 
 st.set_page_config(
-    page_title="Consultor Inteligente de Excel (Gemini - Nativo)",
+    page_title="Consultor Excell de AC",
     layout="wide",
     initial_sidebar_state="auto"
 )
@@ -209,4 +209,5 @@ if st.button("Analizar Datos con IA") and prompt:
             st.warning("La IA ejecutó el código, pero el resultado no fue capturado o es nulo. Verifique la sintaxis del código generado.")
 
 st.markdown("---")
+
 st.caption("Esta herramienta genera código de Python para responder a su pregunta. Verifique siempre el código generado.")
