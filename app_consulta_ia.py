@@ -133,7 +133,7 @@ def execute_pandas_code(df: pd.DataFrame, code: str):
 
 # --- Interfaz de Streamlit ---
 
-st.title("🧠 Consultor Inteligente de Excel con Gemini (Nativo)")
+st.title("🧠 Consultor Excel de AC")
 st.markdown("Esta herramienta utiliza la **API oficial de Gemini** para generar y ejecutar código Pandas de forma estable, sin dependencias inestables.")
 st.markdown("---")
 
@@ -211,3 +211,4 @@ if st.button("Analizar Datos con IA") and prompt:
 st.markdown("---")
 
 st.caption("Esta herramienta genera código de Python para responder a su pregunta. Verifique siempre el código generado.")
+
