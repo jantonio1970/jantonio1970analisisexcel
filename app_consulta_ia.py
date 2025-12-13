@@ -1,15 +1,24 @@
-import streamlit as st
-# Bloque de Seguridad para Clave de Acceso
-# -----------------------------------------------------------------------------------
-# Esta sección valida una clave de acceso antes de ejecutar el resto de la app.
 
-# 1. Intentamos leer la clave maestra (que usted definió en Streamlit Secrets)
+
+import streamlit as st
+import pandas as pd
+import os
+import google.generativeai as genai
+from google.generativeai.types import HarmCategory, HarmBlockThreshold
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# =========================================================================
+# === BLOQUE DE SEGURIDAD Y CONFIGURACIÓN INICIAL ===
+# =========================================================================
+
+# 1. Intentamos leer las claves maestras (ADMIN_ACCESS_KEY y GEMINI_API_KEY)
+#    desde la sección Secrets de Streamlit Cloud.
 try:
-    # Se detiene si la clave maestra no está definida por el administrador
-    ADMIN_KEY = st.secrets["ADMIN_ACCESS_KEY"] 
+    ADMIN_KEY = st.secrets["ADMIN_ACCESS_KEY"]
     GEMINI_API_KEY = st.secrets["GEMINI_API_KEY"]
 except KeyError:
-    st.error("Error de configuración de seguridad. Contacte con el administrador.")
+    st.error("Error de configuración de seguridad. Las claves maestras ADMIN_ACCESS_KEY o GEMINI_API_KEY no están definidas en Streamlit Secrets. Contacte con el administrador.")
     st.stop()
 
 # 2. Pedir al usuario que ingrese su clave de acceso
@@ -24,28 +33,18 @@ if access_key_input != ADMIN_KEY:
     # Si el usuario ha ingresado algo, mostramos el mensaje de error
     if access_key_input: 
         st.error("❌ Acceso denegado. La clave es incorrecta. Contacta con Antonio para que te autorice.")
-
-    # Detiene la aplicación, mostrando solo el campo de la clave
-    st.stop() 
+    
+    st.stop() # Detiene la ejecución de la aplicación si la clave es incorrecta
 
 # Si la ejecución llega aquí, la clave es correcta y la app continúa.
-# -----------------------------------------------------------------------------------
+st.success("✅ Clave de acceso correcta. Iniciando el consultor...")
 
-# A partir de aquí, el código original de la aplicación:
-
-# -----------------------------------------------------------------------------------
-
-# 4. Configuración de la API (DEBE MOVER ESTO AQUÍ)
-# Ya leímos la clave de la sección Secrets, ahora inicializamos Gemini.
+# 4. Configuración de la API (Solo si la clave de acceso fue correcta)
 genai.configure(api_key=GEMINI_API_KEY)
 
-# ... El resto del código de su app continúa abajo ...
-import pandas as pd
-import os
-import google.generativeai as genai
-from google.generativeai.types import HarmCategory, HarmBlockThreshold
-import matplotlib.pyplot as plt
-import seaborn as sns 
+# =========================================================================
+# === FUNCIONES DE PROCESAMIENTO DE DATOS Y AI ===
+# =========================================================================
 
 # --- Configuración de Streamlit y Caché ---
 
@@ -172,24 +171,20 @@ def execute_pandas_code(df: pd.DataFrame, code: str):
         return f"ERROR_EJECUCIÓN: {e}\nEl código generado fue:\n{code}"
 
 
-# --- Interfaz de Streamlit ---
+# =========================================================================
+# === INTERFAZ DE STREAMLIT (POST-VALIDACIÓN) ===
+# =========================================================================
 
-st.title("🧠 Consultor Excel de AC")
-st.markdown("Esta herramienta utiliza la **API oficial de Gemini** para generar y ejecutar código Pandas de forma estable, sin dependencias inestables.")
-st.markdown("---")
-
-# 1. CONFIGURACIÓN EN LA BARRA LATERAL
-st.sidebar.header("1. 🔑 Configuración y Carga")
-
-api_key = st.sidebar.text_input("Clave API de Gemini:", type="password")
+# 1. CONFIGURACIÓN EN LA BARRA LATERAL (Solo carga de archivo)
+st.sidebar.header("1. 📤 Carga de Datos")
 
 uploaded_file = st.sidebar.file_uploader(
     "Sube tu archivo Excel:", 
     type=['xlsx', 'xlsm']
 )
 
-if uploaded_file is None or not api_key:
-    st.info("⬆️ Por favor, sube tu archivo y proporciona tu clave API de Gemini en la barra lateral.")
+if uploaded_file is None:
+    st.info("⬆️ Por favor, sube tu archivo Excel en la barra lateral para comenzar.")
     st.stop()
 
 # 2. SELECCIÓN DE HOJA Y CARGA
@@ -202,16 +197,10 @@ if df.empty:
     st.warning("La hoja seleccionada está vacía o hubo un error de carga.")
     st.stop()
 
-# Inicialización de Gemini
-try:
-    genai.configure(api_key=api_key)
-    st.success(f"✅ Datos cargados ({len(df)} filas). El modelo Gemini está listo para la consulta.")
-    st.dataframe(df.head(), width=1000) 
-    st.markdown("---")
-
-except Exception as e:
-    st.error(f"❌ Error al inicializar la API de Gemini. Verifica tu clave API. Detalle: {e}")
-    st.stop()
+# Muestra la información de la carga (sustituye la antigua inicialización de Gemini)
+st.success(f"✅ Datos cargados correctamente ({len(df)} filas). El modelo Gemini está listo para la consulta.")
+st.dataframe(df.head(), width=1000) 
+st.markdown("---")
 
 
 # 3. INTERFAZ DE CONSULTA
@@ -250,7 +239,5 @@ if st.button("Analizar Datos con IA") and prompt:
             st.warning("La IA ejecutó el código, pero el resultado no fue capturado o es nulo. Verifique la sintaxis del código generado.")
 
 st.markdown("---")
-
 st.caption("Esta herramienta genera código de Python para responder a su pregunta. Verifique siempre el código generado.")
-
 
